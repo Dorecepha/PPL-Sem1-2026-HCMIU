@@ -1,0 +1,10 @@
+grammar Ex6;
+
+// Define the start rule for the language
+start : ID ; // The language must begin with an identifier
+
+// Define the identifier rule
+ID : ('Do' 'es'?|'Are'|'Is')[a-z]+'?'; 
+
+// Skip spaces, tabs, newlines before/after the question
+WS : [ \t\r\n]+ -> skip ;

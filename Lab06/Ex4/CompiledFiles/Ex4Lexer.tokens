@@ -1,0 +1,15 @@
+ADD=1
+SUB=2
+MUL=3
+DIV=4
+LPAREN=5
+RPAREN=6
+INT=7
+WS=8
+ERROR_CHAR=9
+'+'=1
+'-'=2
+'*'=3
+'/'=4
+'('=5
+')'=6

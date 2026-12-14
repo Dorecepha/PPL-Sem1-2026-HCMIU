@@ -1,0 +1,82 @@
+%%{init: {"flowchart": {"wrappingWidth": 420, "curve": "linear"}}}%%
+flowchart TD
+    start(["python run.py test"])
+    main["<b>main(argv)</b><br/>argv[0] == 'test' → runTest()"]
+    rt["<b>runTest()</b><br/>print('Running testcases...')<br/>filename = '001.txt'<br/>inputFile = os.path.join(DIR, './tests', filename)"]
+    inp[/"<b>[Input]</b> tests/001.txt<br/>send message to Tom, Anna, and Ben"/]
+
+    subgraph P1["Pass 1: list the tokens (lexer only)"]
+        p1a["print('List of token: ')<br/>lexer = Ex1Lexer(FileStream(inputFile))"]
+        p1b["<b>[Lexer]</b><br/>token = lexer.nextToken()"]
+        d1{"token.type != Token.EOF ?"}
+        p1loop["tokens.append(token.text)"]
+        p1d["tokens.append('#lt;EOF#gt;')<br/>print(','.join(tokens))"]
+    end
+
+    subgraph P2["Pass 2: build and print the parse tree"]
+        p2a["input_stream = FileStream(inputFile)<br/>lexer = Ex1Lexer(input_stream)<br/>stream = CommonTokenStream(lexer)<br/>parser = Ex1Parser(stream)"]
+        p2b["<b>[Parser]</b><br/>tree = parser.program()"]
+        p2c["print(tree.toStringTree(recog=parser))"]
+    end
+
+    subgraph P3["Pass 3: accept or reject (CustomErrorListener)"]
+        p3a["lexer = Ex1Lexer(FileStream(inputFile))<br/>token_stream = CommonTokenStream(lexer)<br/>parser = Ex1Parser(token_stream)"]
+        p3b["parser.removeErrorListeners()<br/>parser.addErrorListener(CustomErrorListener())"]
+        p3c["try: parser.program()"]
+        d3{"<b>[Accept / Reject]</b><br/>syntaxError() called?"}
+        rej["print(f#quot;Input rejected: {msg}#quot;)<br/>exit(1), caught by except SystemExit"]
+        acc["print(#quot;Input accepted#quot;)"]
+    end
+
+    pe["printBreak()<br/>print('Run tests completely')"]
+    stop(["end"])
+
+    %% what each step produces: grey = console, blue = in memory
+    o1[/"Complete jar file ANTLR : C:/antlr/...jar<br/>Length of arguments : 1<br/>-----------------------"/]
+    o2[/"Running testcases..."/]
+    o3[/"List of token:"/]
+    tok[("<b>[Token sequence]</b> in memory<br/>send · message to · Tom · , · Anna · , · and · Ben · #lt;EOF#gt;")]
+    o4[/"send,message to,Tom,,,Anna,,,and,Ben,#lt;EOF#gt;"/]
+    tree[("<b>[Parse tree]</b> in memory<br/>ProgramContext (see parse tree figure)")]
+    o5[/"(program (command (action send) message to<br/>(receivers Tom , Anna , and Ben)) #lt;EOF#gt;)"/]
+    o6[/"Input accepted"/]
+    o7[/"-----------------------<br/>Run tests completely"/]
+
+    start --> main --> rt --> inp --> p1a --> p1b --> d1
+    d1 -- "no (EOF)" --> p1d
+    d1 -- "yes (8×)" --> p1loop
+    p1loop --> p1b
+    p1d --> p2a --> p2b --> p2c --> p3a --> p3b --> p3c --> d3
+    d3 -- "no" --> acc
+    d3 -. "yes (not taken)" .-> rej
+    acc --> pe
+    rej -.-> pe
+    pe --> stop
+
+    main -.-> o1
+    rt -.-> o2
+    p1a -.-> o3
+    p1loop -.-> tok
+    p1d -.-> o4
+    p2b -.-> tree
+    p2c -.-> o5
+    acc -.-> o6
+    pe -.-> o7
+
+    classDef code fill:#ffe6cc,stroke:#d79b00,color:#000
+    classDef dec fill:#fff2cc,stroke:#d6b656,color:#000
+    classDef out fill:#f5f5f5,stroke:#666666,color:#000
+    classDef mem fill:#dae8fc,stroke:#6c8ebf,color:#000
+    classDef ok fill:#d5e8d4,stroke:#82b366,color:#000
+    classDef skip fill:#ffffff,stroke:#999999,stroke-dasharray:5 4,color:#888888
+    classDef term fill:#e6e6e6,stroke:#666666,color:#000
+    class main,rt,p1a,p1b,p1loop,p1d,p2a,p2b,p2c,p3a,p3b,p3c,pe code
+    class d1,d3 dec
+    class o1,o2,o3,o4,o5,o7 out
+    class inp,tok,tree mem
+    class acc,o6 ok
+    class rej skip
+    class start,stop term
+    style P1 fill:#fbfbfb,stroke:#b3b3b3
+    style P2 fill:#fbfbfb,stroke:#b3b3b3
+    style P3 fill:#fbfbfb,stroke:#b3b3b3

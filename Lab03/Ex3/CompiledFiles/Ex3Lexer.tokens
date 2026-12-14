@@ -1,0 +1,7 @@
+KEY=1
+PRONOUN=2
+VERB=3
+WORD=4
+M=5
+WS=6
+'?'=5
